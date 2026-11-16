@@ -38,15 +38,15 @@ pnpm dev
 All configuration comes from the environment; `.env` is loaded automatically
 in development. See `.env.example` for the full list.
 
-| Variable | Required | Description |
-|---|---|---|
-| `BOT_TOKEN` | yes | Telegram bot token |
-| `DATABASE_URL` | yes | PostgreSQL connection URL |
-| `ADMIN_IDS` | — | JSON array of user IDs allowed to run admin commands in PM, e.g. `[123, 456]` |
-| `BOT_MODE` | yes | `polling` or `webhook` |
-| `BOT_ALLOWED_UPDATES` | — | JSON array of update types, empty for the defaults |
-| `LOG_LEVEL` | — | `trace` … `silent`, defaults to `info` |
-| `USE_DEBUG` | — | `true` enables pretty logs and per-update tracing |
+| Variable              | Required | Description                                                                   |
+| --------------------- | -------- | ----------------------------------------------------------------------------- |
+| `BOT_TOKEN`           | yes      | Telegram bot token                                                            |
+| `DATABASE_URL`        | yes      | PostgreSQL connection URL                                                     |
+| `ADMIN_IDS`           | —        | JSON array of user IDs allowed to run admin commands in PM, e.g. `[123, 456]` |
+| `BOT_MODE`            | yes      | `polling` or `webhook`                                                        |
+| `BOT_ALLOWED_UPDATES` | —        | JSON array of update types, empty for the defaults                            |
+| `LOG_LEVEL`           | —        | `trace` … `silent`, defaults to `info`                                        |
+| `USE_DEBUG`           | —        | `true` enables pretty logs and per-update tracing                             |
 
 Webhook mode additionally needs `BOT_WEBHOOK` (public URL ending in
 `/webhook`), `BOT_WEBHOOK_SECRET` (12+ characters, e.g.

@@ -1,8 +1,16 @@
 allowBuilds:
-  esbuild: true
+    esbuild: true
 
 minimumReleaseAgeExclude:
-  - tsdown@0.23.5
+    - hono@4.13.19
+
+skills:
+    dirs:
+        - .agents/skills
 
 overrides:
-  '@esbuild-kit/core-utils>esbuild': 0.25.12
+    "@esbuild-kit/core-utils>esbuild": 0.25.12
+
+permissions:
+    tsdown:
+        skills: true
