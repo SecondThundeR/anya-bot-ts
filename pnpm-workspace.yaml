@@ -2,7 +2,9 @@ allowBuilds:
     esbuild: true
 
 minimumReleaseAgeExclude:
-    - hono@4.13.19
+    - hono@4.13.19 || 4.13.21
+    - "@grammyjs/types@5.2.0"
+    - grammy@1.48.0
 
 skills:
     dirs:
