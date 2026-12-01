@@ -234,6 +234,9 @@ importers:
       '@biomejs/biome':
         specifier: 2.6.9
         version: 2.6.9
+      '@grammyjs/types':
+        specifier: 5.2.0
+        version: 5.2.0
       '@tgcloud/cli':
         specifier: 0.2.0
         version: 0.2.0

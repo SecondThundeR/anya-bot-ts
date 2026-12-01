@@ -1,5 +1,6 @@
 import { api } from "sdk";
 
+/** @param {import("@grammyjs/types").InlineQuery} query */
 export default async function (query) {
     const numeric = /^\d+$/.test(query.query);
     const length = numeric ? Number(query.query) : 8;

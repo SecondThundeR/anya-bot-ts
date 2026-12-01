@@ -9,8 +9,11 @@ import {
 } from "../lib/queries.js";
 import { canDelete, isOwner, send, t } from "../lib/telegram.js";
 
+/** @param {import("@grammyjs/types").CallbackQuery} query */
 export default async function (query) {
-    const chat = query.message?.chat;
+    const message = query.message;
+    const chat = message?.chat;
+    /** @param {string} [key] */
     const answer = (key) =>
         api.answerCallbackQuery({
             callback_query_id: query.id,
@@ -20,7 +23,7 @@ export default async function (query) {
     const clear = () =>
         api.editMessageReplyMarkup({
             chat_id: chat.id,
-            message_id: query.message.message_id,
+            message_id: message.message_id,
             reply_markup: { inline_keyboard: [] },
         });
     if (chat.type === "private") {
@@ -36,7 +39,7 @@ export default async function (query) {
             );
             return api.editMessageText({
                 chat_id: chat.id,
-                message_id: query.message.message_id,
+                message_id: message.message_id,
                 text: t(
                     !applied
                         ? "importMessages.expired"
@@ -77,7 +80,7 @@ export default async function (query) {
                   ? "ignoreListMessages.keyboardAdded"
                   : "whiteListMessages.keyboardRemoved";
         return send(chat.id, t(key), {
-            reply_parameters: { message_id: query.message.message_id },
+            reply_parameters: { message_id: message.message_id },
         });
     }
     if (
@@ -91,7 +94,11 @@ export default async function (query) {
     const question = await db.get(
         sql`SELECT user_id, expires_at FROM mention_questions WHERE chat_id=${chat.id} AND request_id=${requestId}`,
     );
-    if (!question || question.expires_at <= Date.now()) {
+    if (
+        !question ||
+        typeof question.expires_at !== "number" ||
+        question.expires_at <= Date.now()
+    ) {
         await clear();
         return answer("stickerMessages.timeoutError");
     }
@@ -107,7 +114,7 @@ export default async function (query) {
     if (await canDelete(chat.id))
         await api.deleteMessage({
             chat_id: chat.id,
-            message_id: query.message.message_id,
+            message_id: message.message_id,
         });
     return send(
         chat.id,

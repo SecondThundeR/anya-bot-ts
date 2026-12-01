@@ -6,6 +6,10 @@ import { flags, settings } from "./snapshot.js";
 
 const updatedAt = sql`strftime('%Y-%m-%dT%H:%M:%f000Z','now')`;
 
+/**
+ * @param {number} chatId
+ * @returns {Promise<import("../../types/domain.js").Config | undefined>}
+ */
 export async function getChatConfig(chatId) {
     const row = await db
         .select()
@@ -20,6 +24,7 @@ export async function getChatConfig(chatId) {
     );
 }
 
+/** @param {number} chatId */
 export async function getChatListStatus(chatId) {
     const row = await db
         .select({ listStatus: chats.listStatus })
@@ -29,6 +34,7 @@ export async function getChatListStatus(chatId) {
     return row?.listStatus ?? null;
 }
 
+/** @param {import("../../types/domain.js").Status} listStatus */
 export async function getChatsByListStatus(listStatus) {
     const rows = await db
         .select({
@@ -42,6 +48,10 @@ export async function getChatsByListStatus(listStatus) {
     return rows.map((row) => ({ ...row, chatId: String(row.chatId) }));
 }
 
+/**
+ * @param {number} chatId
+ * @param {Partial<import("../../types/domain.js").ChatRow>} values
+ */
 function upsertChat(chatId, values) {
     return db
         .insert(chats)
@@ -53,10 +63,15 @@ function upsertChat(chatId, values) {
         .run();
 }
 
+/**
+ * @param {number} chatId
+ * @param {import("../../types/domain.js").Status} listStatus
+ */
 export function setChatListStatus(chatId, listStatus) {
     return upsertChat(chatId, { listStatus });
 }
 
+/** @param {number} chatId */
 export function removeChatListStatus(chatId) {
     return db
         .update(chats)
@@ -65,6 +80,11 @@ export function removeChatListStatus(chatId) {
         .run();
 }
 
+/**
+ * @param {number} chatId
+ * @param {string|null} title
+ * @param {string|null} username
+ */
 export function updateChatInfo(chatId, title, username) {
     return db
         .update(chats)
@@ -75,13 +95,20 @@ export function updateChatInfo(chatId, title, username) {
         .run();
 }
 
+/**
+ * @param {number} chatId
+ * @param {import("../../types/domain.js").Config} patch
+ */
 export function updateChatConfig(chatId, patch) {
+    /** @type {Record<string, string|boolean|null>} */
     const values = {};
     for (const [key, value] of Object.entries(patch)) {
-        if (!settings.includes(key)) throw new Error("Unknown chat setting");
+        if (!settings.some((field) => field === key))
+            throw new Error("Unknown chat setting");
         if (
             value != null &&
-            typeof value !== (flags.includes(key) ? "boolean" : "string")
+            typeof value !==
+                (flags.some((field) => field === key) ? "boolean" : "string")
         )
             throw new Error("Invalid chat setting value");
         values[key] = value ?? null;
@@ -89,6 +116,10 @@ export function updateChatConfig(chatId, patch) {
     return upsertChat(chatId, values);
 }
 
+/**
+ * @param {number} chatId
+ * @param {import("../../types/domain.js").Flag} field
+ */
 export async function toggleChatConfigFlag(chatId, field) {
     if (!flags.includes(field)) throw new Error("Unknown boolean setting");
     const [row] = await db
@@ -103,6 +134,7 @@ export async function toggleChatConfigFlag(chatId, field) {
     return row[field];
 }
 
+/** @param {string} command */
 export function incrementCommandUsage(command) {
     return db
         .insert(commandsUsage)

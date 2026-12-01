@@ -35,6 +35,7 @@ const privateCommands = [
     "setcommands",
 ];
 async function setCommands() {
+    /** @param {string[]} names */
     const menu = (names) =>
         names.map((command) => ({
             command,
@@ -55,6 +56,7 @@ async function setCommands() {
     });
 }
 
+/** @param {string} name */
 export async function listChats(name) {
     const white = name === "getwl";
     const rows = await getChatsByListStatus(white ? "whitelisted" : "ignored");
@@ -96,14 +98,20 @@ export async function listChats(name) {
     return blocks.join("\n\n");
 }
 
+/**
+ * @param {number} id
+ * @param {boolean} permission
+ */
 export async function grant(id, permission) {
     await send(id, t("whiteListMessages.accessGranted"));
     if (!permission) await send(id, t("otherMessages.botAdminHint"));
 }
+/** @param {number} id */
 export async function leaveIgnored(id) {
     await send(id, t("ignoreListMessages.chatMessage"));
     await api.leaveChat({ chat_id: id });
 }
+/** @param {number} id */
 async function reachable(id) {
     try {
         await api.getChat({ chat_id: id });
@@ -113,7 +121,9 @@ async function reachable(id) {
     }
 }
 
+/** @param {import("@grammyjs/types").Message} m */
 export async function privateMessage(m) {
+    /** @param {string} text */
     const reply = (text) => send(m.chat.id, text);
     if (!(await isOwner(m.from))) return reply(t("otherMessages.noPMHint"));
     if (m.document) return receiveBackup(m);

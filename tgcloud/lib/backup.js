@@ -3,6 +3,7 @@ import { sql } from "sdk/db";
 import { flags, settings, validateSnapshot } from "./snapshot.js";
 import { send, t } from "./telegram.js";
 
+/** @type {Record<string,string>} */
 const columns = {
     chatId: "chat_id",
     listStatus: "list_status",
@@ -16,16 +17,24 @@ for (const field of settings)
 
 // One SELECT gives both collections the same SQLite read snapshot.
 export async function exportSnapshot() {
-    const { chatsJson, countersJson } = await db.get(`SELECT
+    const result = await db.get(`SELECT
  (SELECT json_group_array(json_object(${Object.entries(columns)
      .map(([field, column]) => `'${field}', ${column}`)
      .join(",")})) FROM (SELECT * FROM chats ORDER BY chat_id)) AS chatsJson,
  (SELECT json_group_array(json_object('command',command,'count',count)) FROM (SELECT * FROM commands_usage ORDER BY command)) AS countersJson`);
-    const chats = JSON.parse(chatsJson).map((row) => {
+    if (
+        typeof result?.chatsJson !== "string" ||
+        typeof result.countersJson !== "string"
+    )
+        throw Error("Invalid snapshot query result");
+    /** @type {Record<string, unknown>[]} */
+    const rows = JSON.parse(result.chatsJson);
+    const chats = rows.map((row) => {
+        /** @type {Record<string,unknown>} */
         const config = {};
         for (const field of settings) {
             if (row[field] !== null)
-                config[field] = flags.includes(field)
+                config[field] = flags.some((flag) => flag === field)
                     ? Boolean(row[field])
                     : row[field];
             delete row[field];
@@ -35,9 +44,10 @@ export async function exportSnapshot() {
     return validateSnapshot({
         version: 1,
         chats,
-        commandsUsage: JSON.parse(countersJson),
+        commandsUsage: JSON.parse(result.countersJson),
     });
 }
+/** @param {number} chatId */
 export async function sendBackup(chatId) {
     const bytes = new TextEncoder().encode(
         JSON.stringify(await exportSnapshot(), null, 2),
@@ -51,12 +61,19 @@ export async function sendBackup(chatId) {
         ),
     });
 }
+/**
+ * @param {number} owner
+ * @param {number} requestId
+ * @param {import("../../types/domain.js").Snapshot} data
+ */
 export async function stageRestore(owner, requestId, data) {
     const payload = JSON.stringify(validateSnapshot(data));
     await db.run(sql`INSERT INTO pending_restores(user_id,request_id,expires_at,snapshot) VALUES(${owner},${requestId},${Date.now() + 120000},${payload})
  ON CONFLICT(user_id) DO UPDATE SET request_id=excluded.request_id,expires_at=excluded.expires_at,snapshot=excluded.snapshot,confirmed=0`);
 }
+/** @param {import("@grammyjs/types").Message} m */
 export async function receiveBackup(m) {
+    if (!m.from || !m.document) return;
     if (!m.document.file_name?.toLowerCase().endsWith(".json"))
         return send(m.chat.id, "Отправьте резервную копию в формате JSON.");
     const bytes = await api.getFileContent(m.document.file_id);
@@ -90,6 +107,11 @@ export async function receiveBackup(m) {
 
 // SQLite executes the trigger and the confirmation UPDATE as one statement.
 // A failed INSERT rolls back both deletions and the claim on the confirmation.
+/**
+ * @param {number} owner
+ * @param {number} requestId
+ * @param {boolean} confirm
+ */
 export async function finishRestore(owner, requestId, confirm) {
     if (!confirm) {
         const result = await db.run(
@@ -99,7 +121,7 @@ export async function finishRestore(owner, requestId, confirm) {
     }
     const projections = Object.keys(columns).map(
         (field) =>
-            `json_extract(value,'$.${settings.includes(field) ? "config." : ""}${field}')`,
+            `json_extract(value,'$.${settings.some((key) => key === field) ? "config." : ""}${field}')`,
     );
     const installed = await db.get(
         "SELECT 1 AS present FROM sqlite_master WHERE type='trigger' AND name='anya_restore_v1'",

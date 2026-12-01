@@ -21,6 +21,7 @@ import {
     t,
 } from "./telegram.js";
 
+/** @type {Record<string, [import("../../types/domain.js").Flag,string,string]>} */
 const toggles = {
     adminpower: ["adminPower", "aidenPower.enabled", "aidenPower.disabled"],
     aidenmode: ["aidenMode", "aidenPierce.enabled", "aidenPierce.disabled"],
@@ -36,6 +37,7 @@ const toggles = {
         "silentMessages.disabledDefault",
     ],
 };
+/** @type {Record<string, ["silentOnLocale"|"silentOffLocale",string,string]>} */
 const locales = {
     silentonlocale: [
         "silentOnLocale",
@@ -57,6 +59,10 @@ export const adminCommands = [
     ...Object.keys(locales).map((k) => `${k}reset`),
 ];
 
+/**
+ * @param {import("@grammyjs/types").Message} m
+ * @param {string|null} status
+ */
 async function onboard(m, status) {
     const id = m.chat.id;
     if (status === "whitelisted")
@@ -98,8 +104,17 @@ async function onboard(m, status) {
         });
 }
 
+/**
+ * @param {import("@grammyjs/types").Message} m
+ * @param {string} name
+ * @param {string} arg
+ */
 async function groupCommand(m, name, arg) {
     const id = m.chat.id;
+    /**
+     * @param {string} text
+     * @param {Parameters<typeof send>[2]} opts
+     */
     const reply = (text, opts = {}) =>
         send(id, text, {
             reply_parameters: { message_id: m.message_id },
@@ -112,8 +127,8 @@ async function groupCommand(m, name, arg) {
         if (name === "silent") {
             const config = await getChatConfig(id);
             const custom = active
-                ? config.silentOnLocale
-                : config.silentOffLocale;
+                ? config?.silentOnLocale
+                : config?.silentOffLocale;
             if (custom) return reply(html(custom));
         }
         return reply(t(active ? on : off));
@@ -126,6 +141,7 @@ async function groupCommand(m, name, arg) {
         return send(id, t("stickerMessages.messageReset"));
     }
     if (name === "messagelocale") {
+        if (!m.from) return;
         if (!arg) return reply(t("stickerMessages.noTextProvided"));
         const now = Date.now();
         const claimed = await db.run(
@@ -178,6 +194,7 @@ async function groupCommand(m, name, arg) {
     return send(id, t(reset ? cleared : changed));
 }
 
+/** @param {import("@grammyjs/types").Message} m */
 export async function groupMessage(m) {
     const id = m.chat.id,
         status = await getChatListStatus(id);
