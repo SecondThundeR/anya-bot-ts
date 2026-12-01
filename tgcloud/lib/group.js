@@ -162,18 +162,19 @@ async function groupCommand(m, name, arg) {
         });
     }
     if (name === "dice") {
+        if (!arg) return reply(t("diceGameMessages.empty"));
         const [raw, ...words] = arg.split(/\s+/);
-        const n = Number.parseInt(raw, 10);
-        const error = !arg
-            ? "empty"
-            : !words.length
-              ? "noTextProvided"
-              : Number.isNaN(n)
-                ? "notANumber"
-                : n < 1 || n > 6
-                  ? "wrongNumber"
-                  : null;
-        if (error) return reply(t(`diceGameMessages.${error}`));
+        if (!/^[+-]?\d+$/.test(raw))
+            return reply(t("diceGameMessages.notANumber"));
+        const n = Number(raw);
+        if (n < 1 || n > 6) return reply(t("diceGameMessages.wrongNumber"));
+        if (!words.length)
+            return reply(
+                t("diceGameMessages.missingText", {
+                    number: n,
+                    example: `<code>/dice ${n} Ура!</code>`,
+                }),
+            );
         const text = html(words.join(" "));
         const initial = await reply(
             t("diceGameMessages.message", { number: n, text }),

@@ -22,11 +22,15 @@ export const messages = {
     "cmdUsage.noUsageData": "Нет данных по использованию команд",
     "cmdUsage.messageHeader": "Данные по использованию команд:",
     "cmdUsage.usageMessage": "<code>{ $name }</code>: <b>{ $count } раз(а)</b>",
-    "diceGameMessages.empty": "Напишите число и текст после него",
+    "diceGameMessages.empty":
+        "Укажите число от 1 до 6 и фразу, которую я отправлю, если оно выпадет. Например: <code>/dice 4 победа!</code>",
     "diceGameMessages.noTextProvided": "Вы не передали текст после числа",
-    "diceGameMessages.notANumber": "Вы передали не число. Попробуйте еще раз!",
+    "diceGameMessages.missingText":
+        "Какую фразу отправить, если выпадет { $number }? Например: { $example }",
+    "diceGameMessages.notANumber":
+        "Сначала укажите целое число от 1 до 6, затем фразу. Например: <code>/dice 4 победа!</code>",
     "diceGameMessages.wrongNumber":
-        "Вы передали неверное число. Допустимые значения: от 1 до 6",
+        "У кубика шесть граней. Выберите число от 1 до 6. Например: <code>/dice 4 победа!</code>",
     "diceGameMessages.message": "Если падает { $number }, то { $text }",
     "help.description": "Расскажу, что я умею",
     "help.groupMessage":
