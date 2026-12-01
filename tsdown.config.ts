@@ -2,7 +2,7 @@ import { defineConfig } from "tsdown";
 
 export default defineConfig({
     entry: ["src/main.ts"],
-    target: "node24",
+    target: "node26",
     sourcemap: true,
     minify: true,
     dts: false,
