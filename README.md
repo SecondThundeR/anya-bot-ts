@@ -3,13 +3,16 @@
 > [!WARNING]
 > The bot is in maintenance mode. New features will most likely not appear
 
+Some random TypeScript bot with interesting features based on the grammY library
+
 A Telegram moderation bot for group chats: it removes premium stickers, custom
 emoji, voice and video messages according to per-chat settings, and answers
 with configurable wording. Groups are opt-in — the bot only works where an
 admin has whitelisted it.
 
-The live bot runs on Telegram Serverless and stores chat settings and command
-usage in Telegram’s SQLite database. [Open Anya in Telegram](https://t.me/antipremiumbullshit_bot).
+Built with [Telegram Serverless](https://core.telegram.org/bots/serverless) and its built-in SQLite database.
+
+Live instance of bot: [@antipremiumbullshit_bot](https://t.me/antipremiumbullshit_bot)
 
 ## Telegram Serverless
 
