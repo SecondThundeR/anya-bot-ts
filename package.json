@@ -7,7 +7,7 @@
     "module": "src/main.ts",
     "author": "SecondThundeR",
     "license": "MIT",
-    "packageManager": "pnpm@12.21.0",
+    "packageManager": "pnpm@12.25.1",
     "engines": {
         "node": ">=24.22.3"
     },
@@ -39,15 +39,15 @@
         "@hono/node-server": "2.1.11",
         "drizzle-orm": "0.45.4",
         "grammy": "1.48.0",
-        "hono": "4.13.21",
+        "hono": "4.13.23",
         "pino": "10.4.0",
         "pino-pretty": "13.2.0",
-        "postgres": "4.1.1",
+        "postgres": "4.2.0",
         "valibot": "1.5.0"
     },
     "devDependencies": {
-        "@biomejs/biome": "2.6.8",
-        "@types/node": "26.6.6",
+        "@biomejs/biome": "2.6.9",
+        "@types/node": "26.6.11",
         "drizzle-kit": "0.31.11",
         "tsdown": "0.23.7",
         "typescript": "7.0.2"
