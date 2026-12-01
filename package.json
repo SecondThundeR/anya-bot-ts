@@ -24,10 +24,14 @@
         "db:generate": "drizzle-kit generate",
         "db:migrate": "node ./drizzle/migrate.ts",
         "test": "node --test",
-        "typecheck": "tsc",
+        "typecheck": "tsc && tsc -p tgcloud",
         "lint": "biome check",
         "lint:write": "biome check --write",
-        "format": "biome format --write ."
+        "format": "biome format --write .",
+        "tg:push": "node scripts/push-serverless.mjs",
+        "tg:webhook:sync": "tgcloud webhook sync",
+        "db:export": "node scripts/export-database.ts",
+        "db:import": "node scripts/import-database.mjs"
     },
     "dependencies": {
         "@grammyjs/auto-chat-action": "0.1.1",
@@ -47,6 +51,8 @@
     },
     "devDependencies": {
         "@biomejs/biome": "2.6.9",
+        "@grammyjs/types": "5.2.0",
+        "@tgcloud/cli": "0.2.0",
         "@types/node": "26.6.11",
         "drizzle-kit": "0.31.11",
         "tsdown": "0.23.7",
