@@ -9,3 +9,6 @@ README.md
 .env
 .env.*
 *.env
+
+.tgcloud
+data
