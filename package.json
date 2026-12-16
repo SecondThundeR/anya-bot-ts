@@ -43,7 +43,7 @@
         "@hono/node-server": "2.1.11",
         "drizzle-orm": "0.45.4",
         "grammy": "1.48.0",
-        "hono": "4.13.23",
+        "hono": "5.0.2",
         "pino": "10.4.0",
         "pino-pretty": "13.2.0",
         "postgres": "4.3.0",
