@@ -11,3 +11,7 @@ overrides:
 permissions:
     tsdown:
         skills: true
+
+minimumReleaseAgeExclude:
+        - rolldown-plugin-dts@0.31.3
+        - tsdown@0.23.11

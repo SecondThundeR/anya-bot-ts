@@ -1,4 +1,4 @@
-FROM node:26.14.0-slim AS base
+FROM node:26.15.1-slim AS base
 WORKDIR /usr/src/app
 COPY package.json ./
 RUN npm install --global "$(node --print "require('./package.json').packageManager")"

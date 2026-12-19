@@ -16,7 +16,7 @@ Live instance of bot: [@antipremiumbullshit_bot](https://t.me/antipremiumbullshi
 
 ## Telegram Serverless
 
-Use Node.js 26.14.0 (see `.nvmrc`) and pnpm 12. Install dependencies with
+Use Node.js 26.15.1 (see `.nvmrc`) and pnpm 12. Install dependencies with
 `pnpm install --frozen-lockfile`. The update handlers and schema live in
 `tgcloud/`. Keep a separate checkout for each bot. From the intended checkout:
 
@@ -43,7 +43,7 @@ The following setup and environment variables apply to this service.
 
 ### Requirements
 
-- Node.js 26.14.0 (see `.nvmrc`)
+- Node.js 26.15.1 (see `.nvmrc`)
 - pnpm 12
 - PostgreSQL 18
 - `postgresql-client` — `/export` and the import flow shell out to `pg_dump`
